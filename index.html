@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>評価実験用・仮想作業課題（固定版）</title>
+<title>評価実験用・仮想作業課題（全30問版）</title>
 <style>
   body { font-family: system-ui, "Meiryo", sans-serif; background: #f4f6fa; color: #18243a; margin: 0; line-height: 1.65; }
   header { background: #172b4d; color: #fff; padding: 18px 20px; }
@@ -26,43 +26,49 @@
   .choice-label input { margin-top: 4px; width: auto; }
   .field-group { margin: 14px 0; }
   .field-group label { display: block; font-weight: 600; margin-bottom: 6px; }
-  textarea, input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #b8c4d5; border-radius: 8px; }
+  input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #b8c4d5; border-radius: 8px; }
   button { background: #3159a6; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
   button:hover { background: #23427d; }
   button.secondary { background: #e8edf5; color: #23324a; }
+  button.secondary:hover { background: #d6deeb; }
+  button.export { background: #166534; }
+  button.export:hover { background: #14532d; }
   .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
   .muted { color: #637083; font-size: 0.9rem; }
   .notice { background: #edf2ff; border-left: 4px solid #3159a6; padding: 12px 14px; border-radius: 6px; margin: 12px 0; font-size: 0.95rem; }
   .done-box { padding: 12px 0; }
   .done-header { text-align: center; margin-bottom: 18px; }
   .done-header h2 { margin-top: 0; color: #166534; }
-  .score-summary { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
-  .correct-list { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; margin: 12px 0 18px; text-align: left; }
-  .correct-list ul { margin: 8px 0 0; padding-left: 20px; }
-  .correct-list li { margin: 6px 0; }
+  .score-summary { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin: 14px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .result-list { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; margin: 12px 0 18px; text-align: left; }
+  .result-list.wrong { background: #fef2f2; border-color: #fecaca; }
+  .result-list ul { margin: 8px 0 0; padding-left: 20px; }
+  .result-list li { margin: 8px 0; }
+  .wrong-detail { font-size: 0.9rem; color: #374151; margin-top: 4px; padding-left: 8px; border-left: 3px solid #ef4444; }
+  .done-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
 </style>
 </head>
 <body>
 <header>
   <h1>評価実験用・仮想作業課題</h1>
-  <p>文章校正・データ整理・読解要約・基礎数学の固定12問</p>
+  <p>文章校正・データ整理・読解要約・基礎数学の固定30問</p>
 </header>
 
 <main>
   <!-- 開始画面 -->
   <section id="intro" class="card">
     <h2>作業の説明</h2>
-    <p>この課題では、全12問のワークに順番に取り組んでいただきます。落ち着いて自分のペースで進めてください。</p>
+    <p>この課題では、全30問のワークに順番に取り組んでいただきます。落ち着いて自分のペースで進めてください。</p>
     <div class="notice">
-      <strong>含まれる作業（全12問・完全固定）</strong><br>
-      ・文章の誤字脱字探し（3問）<br>
-      ・簡単なデータ整理（3問）<br>
-      ・短文の読解と要約選択（3問）<br>
-      ・基礎的な数学の文章問題（3問）
+      <strong>含まれる作業（全30問・完全固定・すべて選択式）</strong><br>
+      ・文章の誤字脱字探し（8問）<br>
+      ・簡単なデータ整理（8問）<br>
+      ・短文の読解と要約選択（7問）<br>
+      ・基礎的な数学の文章問題（7問）
     </div>
     <div class="field-group">
-      <label for="userName">お名前</label>
-      <input type="text" id="userName" placeholder="例：山田 太郎">
+      <label for="participantId">参加者番号</label>
+      <input type="text" id="participantId" placeholder="例：p1">
     </div>
     <p class="muted">※ すべての問題に回答して最後まで進むと結果画面が表示されます。</p>
     <button onclick="startWork()">課題を開始する</button>
@@ -98,16 +104,23 @@
       </div>
 
       <div class="score-summary">
-        <strong>正答数：</strong><span id="correctCount"></span>
+        <div><strong>正答数：</strong><span id="correctCount"></span></div>
+        <button class="export" onclick="exportCSV()">結果をCSVでダウンロード</button>
       </div>
 
-      <div class="correct-list">
+      <div class="result-list">
         <strong>正解した問題一覧</strong>
         <ul id="correctList"></ul>
       </div>
 
+      <div class="result-list wrong">
+        <strong>間違えた問題一覧（あなたの回答・正解）</strong>
+        <ul id="wrongList"></ul>
+      </div>
+
       <p>元の「集中状態管理支援システム」の画面に戻り、<strong>「作業を終了する」</strong>ボタンを押して次の測定へ進んでください。</p>
-      <div style="text-align:center;margin-top:16px;">
+      <div class="done-actions">
+        <button class="export" onclick="exportCSV()">結果をCSVでダウンロード</button>
         <button class="secondary" onclick="resetAll()">最初に戻る</button>
       </div>
     </div>
@@ -116,16 +129,15 @@
 
 <script>
 const QUESTIONS = [
-  // ===== 1. 文章の誤字脱字探し（3問） =====
+  // ===== 1. 文章の誤字脱字探し（8問） =====
   {
     category: "文章の誤字脱字探し",
-    title: "Q1. 次の案内文に含まれる誤字・脱字が最も多い（または誤字が含まれている）箇所を選んでください。",
-    passage: "【ゼミ合宿のご案内】\n来月のゼミ合宿は、予定どおり10月12日から一泊二日で開催します。集合場所は大学正門前、時間は午前9時です。当日は筆記用具と飲み物を持参し、体調がすぐれない場合は事前に連絡してくだい。",
-    type: "radio",
+    title: "Q1. 次の案内文を読み、誤字・脱字が含まれている箇所を1つ選んでください。",
+    passage: "【合宿のご案内】\n来月の合宿は、予定どおり10月12日から一泊二日で開催します。集合場所は駅北口前、時間は午前9時です。当日は持ち物と飲み物を持参し、体調がすぐれない場合は事前に連絡してくだい。",
     options: [
-      "来月のゼミ合宿は、予定どおり10月12日から一泊二日で開催します。",
-      "集合場所は大学正門前、時間は午前9時です。",
-      "当日は筆記用具と飲み物を持参し、",
+      "来月の合宿は、予定どおり10月12日から一泊二日で開催します。",
+      "集合場所は駅北口前、時間は午前9時です。",
+      "当日は持ち物と飲み物を持参し、",
       "体調がすぐれない場合は事前に連絡してくだい。"
     ],
     answer: "体調がすぐれない場合は事前に連絡してくだい。"
@@ -133,52 +145,109 @@ const QUESTIONS = [
   {
     category: "文章の誤字脱字探し",
     title: "Q2. 次の報告文を読み、誤字・変換ミスが含まれている箇所を1つ選んでください。",
-    passage: "【実験設備の点検報告】\n昨日実施した測定機器の点検では、主要なセンサーに異常は見られませんでした。ただし、ケーブルの被覆に軽微な劣化が確認されたため、来週中交換部品を発注するよていです。",
-    type: "radio",
+    passage: "【設備の点検報告】\n昨日実施した機器の点検では、主要な部品に異常は見られませんでした。ただし、コードの外側に軽微な傷が確認されたため、来週中交換用パーツをはっちゅうするよていです。",
     options: [
-      "昨日実施した測定機器の点検では、主要なセンサーに異常は見られませんでした。",
-      "ただし、ケーブルの被覆に軽微な劣化が確認されたため、",
-      "来週中交換部品を発注するよていです。",
+      "昨日実施した機器の点検では、主要な部品に異常は見られませんでした。",
+      "ただし、コードの外側に軽微な傷が確認されたため、",
+      "来週中交換用パーツをはっちゅうするよていです。",
       "誤字・脱字は含まれていない。"
     ],
-    answer: "来週中交換部品を発注するよていです。"
+    answer: "来週中交換用パーツをはっちゅうするよていです。"
   },
   {
     category: "文章の誤字脱字探し",
-    title: "Q3. 次のメール文に含まれる誤字・脱字をすべて見つけ、下の欄に「誤り → 修正案」の形でメモしてください。",
-    passage: "高橋様\n\nいつもお世話になっております。先ほどお送りした資料について、3ページ目のグラフの数値に誤りがございました。大変申し訳ございません。\n\n正しい数値に差し替えたファイを添付いたしますので、ご確認のほどよろしくお願いたします。ご不明な点がございましたら、いつでもお知らせください。",
-    type: "textarea",
-    placeholder: "例：〇〇 → △△（見つけた箇所を簡単に入力してください）",
-    checkAnswer: (val) => {
-      const normalized = val.replace(/\s+/g, "");
-      const hasFileFix = normalized.includes("ファイル") || (normalized.includes("ファイ") && normalized.includes("ル"));
-      const hasYoroshikuFix = normalized.includes("よろしくお願いいたします") || (normalized.includes("よろしくお願いたします") && normalized.includes("い"));
-      return hasFileFix && hasYoroshikuFix;
-    }
+    title: "Q3. 次のメール文に含まれる誤字・脱字の正しい組み合わせを1つ選んでください。",
+    passage: "高橋様\n\nいつもお世話になっております。先ほどお送りした案内について、3ページ目の表の数値に誤りがございました。大変申し訳ございません。\n\n正しい数値に差し替えたファイを添付いたしますので、ご確認のほどよろしくお願いたします。ご不明な点がございましたら、いつでもお知らせください。",
+    options: [
+      "「ファイ → ファイル」と「よろしくお願いたします → よろしくお願いいたします」",
+      "「ファイ → ファイル」と「先ほど → 先程」",
+      "「お送りした → 送った」と「よろしくお願いたします → よろしくお願いいたします」",
+      "誤字・脱字は含まれていない。"
+    ],
+    answer: "「ファイ → ファイル」と「よろしくお願いたします → よろしくお願いいたします」"
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q4. 次のチラシ文を読み、誤字・脱字が含まれている箇所を1つ選んでください。",
+    passage: "【週末イベントのお知らせ】\n今週末の土曜日は、中央広場でフリーマーケットを開催します。雨天の場合は翌日に順延となります。当日は混雑が予想されるため、公共交通機関をご利用くさい。",
+    options: [
+      "今週末の土曜日は、中央広場でフリーマーケットを開催します。",
+      "雨天の場合は翌日に順延となります。",
+      "当日は混雑が予想されるため、公共交通機関をご利用くさい。",
+      "誤字・脱字は含まれていない。"
+    ],
+    answer: "当日は混雑が予想されるため、公共交通機関をご利用くさい。"
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q5. 次の連絡メモに含まれる誤字・変換ミスの正しい組み合わせを1つ選んでください。",
+    passage: "【備品管理メモ】\nコピー用紙の残りが少なくなっています。来週の火曜日までに、あたらしい用紙を倉庫へ補充しておくひつようがあります。",
+    options: [
+      "「あたらしい → 新しい」と「コピー用紙 → コピーようし」",
+      "「あたらしい → 新しい」と「ひつよう → 必要」",
+      "「残り → のこり」と「ひつよう → 必要」",
+      "誤字・脱字は含まれていない。"
+    ],
+    answer: "「あたらしい → 新しい」と「ひつよう → 必要」"
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q6. 次の館内案内を読み、誤字・脱字が含まれている箇所を1つ選んでください。",
+    passage: "【図書館からのお知らせ】\n館内では静かにお過ごしください。携帯電話はマナーモードに設定し、通話はご遠慮ください。飲食は1階の休憩スペースのみ可能です。",
+    options: [
+      "館内では静かにお過ごしください。",
+      "携帯電話はマナーモードに設定し、通話はご遠慮ください。",
+      "飲食は1階の休憩スペースのみ可能です。",
+      "誤字・脱字は含まれていない。"
+    ],
+    answer: "誤字・脱字は含まれていない。"
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q7. 次の予約確認メッセージに含まれる誤字・脱字の正しい組み合わせを1つ選んでください。",
+    passage: "【ご予約確認】\n5月20日 18:30よりお席をご用意しております。当日はごよていどおりお越しください。ご都合が変わられた場合は、前日の夕方までにご連絡をお願します。",
+    options: [
+      "「ごよていどおり → ご予定どおり」と「18:30より → 18:30から」",
+      "「ご都合が変わられた → ご予定が変わられた」と「ご連絡をお願します → ご連絡をお願いします」",
+      "「ごよていどおり → ご予定どおり」と「ご連絡をお願します → ご連絡をお願いします」",
+      "誤字・脱字は含まれていない。"
+    ],
+    answer: "「ごよていどおり → ご予定どおり」と「ご連絡をお願します → ご連絡をお願いします」"
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q8. 次の回覧板の文章を読み、誤字・変換ミスが含まれている箇所を1つ選んでください。",
+    passage: "【町内清掃のご案内】\n来月4日（日）の朝8時から公園周辺の草刈りを行います。軍手とごみぶくろは各自でご用意ください。雨天中止の場合は当日の朝7時にご連絡します。",
+    options: [
+      "来月4日（日）の朝8時から公園周辺の草刈りを行います。",
+      "軍手とごみぶくろは各自でご用意ください。",
+      "雨天中止の場合は当日の朝7時にご連絡します。",
+      "誤字・脱字は含まれていない。"
+    ],
+    answer: "軍手とごみぶくろは各自でご用意ください。"
   },
 
-  // ===== 2. 簡単なデータ整理（3問） =====
+  // ===== 2. 簡単なデータ整理（8問） =====
   {
     category: "簡単なデータ整理",
-    title: "Q4. 次の参加者ログ表を見て、条件に合う参加者（集中度4以上 かつ 正答率80%以上）の人数を選んでください。",
+    title: "Q9. 次の商品一覧表を見て、条件に合う商品（在庫評価4以上 かつ 即日発送率80%以上）の数を選んでください。",
     table: {
-      headers: ["ID", "主観集中度(1-5)", "正答率(%)", "作業時間(分)"],
+      headers: ["商品ID", "在庫評価(1-5)", "即日発送率(%)", "平均配送日数(日)"],
       rows: [
-        ["P01", 4, 85, 12],
-        ["P02", 3, 90, 15],
-        ["P03", 5, 78, 10],
-        ["P04", 4, 80, 14],
-        ["P05", 2, 65, 13],
-        ["P06", 5, 92, 11]
+        ["I01", 4, 85, 2],
+        ["I02", 3, 90, 1],
+        ["I03", 5, 78, 3],
+        ["I04", 4, 80, 2],
+        ["I05", 2, 65, 4],
+        ["I06", 5, 92, 1]
       ]
     },
-    type: "radio",
-    options: ["1人", "2人", "3人", "4人"],
-    answer: "3人"
+    options: ["1個", "2個", "3個", "4個"],
+    answer: "3個"
   },
   {
     category: "簡単なデータ整理",
-    title: "Q5. 次の商品売上データから、合計金額が最も高い商品カテゴリを選んでください。",
+    title: "Q10. 次の商品売上データから、合計金額が最も高い商品カテゴリを選んでください。",
     table: {
       headers: ["商品", "カテゴリ", "単価(円)", "販売数"],
       rows: [
@@ -189,42 +258,101 @@ const QUESTIONS = [
         ["クッキー", "食品", 400, 9]
       ]
     },
-    type: "radio",
     options: ["文具", "雑貨", "食品", "すべて同じ"],
     answer: "雑貨"
   },
   {
     category: "簡単なデータ整理",
-    title: "Q6. 次のアンケート回答を「肯定（とても良い・良い）」「中立」「否定（悪い）」の3分類で数え、それぞれの件数を入力してください。",
+    title: "Q11. 次のアンケート回答を「肯定（とても良い・良い）」「中立」「否定（悪い）」の3分類で数えたとき、正しい件数の組み合わせを選んでください。",
     passage: "回答一覧（全10件）：\n良い / 中立 / とても良い / 悪い / 良い / 中立 / 良い / 悪い / とても良い / 中立",
-    type: "textarea",
-    placeholder: "例：肯定 ○件、中立 ○件、否定 ○件",
-    checkAnswer: (val) => {
-      const half = val.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
-      const nums = half.match(/\d+/g) || [];
-      return nums.includes("5") && nums.includes("3") && nums.includes("2");
-    }
+    options: [
+      "肯定 4件、中立 4件、否定 2件",
+      "肯定 5件、中立 3件、否定 2件",
+      "肯定 5件、中立 2件、否定 3件",
+      "肯定 6件、中立 2件、否定 2件"
+    ],
+    answer: "肯定 5件、中立 3件、否定 2件"
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q12. 次の来客数データを見て、来客数が100人を超えた日の日数を選んでください。",
+    table: {
+      headers: ["曜日", "来客数(人)", "天気"],
+      rows: [
+        ["月", 82, "晴れ"],
+        ["火", 105, "晴れ"],
+        ["水", 64, "雨"],
+        ["木", 118, "曇り"],
+        ["金", 100, "晴れ"],
+        ["土", 165, "晴れ"]
+      ]
+    },
+    options: ["2日", "3日", "4日", "5日"],
+    answer: "3日"
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q13. 次の果物仕入れ表を見て、合計仕入れ金額が最も低い果物を選んでください。",
+    table: {
+      headers: ["果物", "単価(円)", "仕入れ数"],
+      rows: [
+        ["りんご", 150, 10],
+        ["みかん", 80, 15],
+        ["バナナ", 120, 8],
+        ["ぶどう", 500, 4]
+      ]
+    },
+    options: ["りんご", "みかん", "バナナ", "ぶどう"],
+    answer: "バナナ"
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q14. 次の天気記録（全10日）から、「晴れ」の割合として正しいものを選んでください。",
+    passage: "記録（全10日）：\n晴れ / 晴れ / 雨 / 曇り / 晴れ / 曇り / 晴れ / 雨 / 晴れ / 晴れ",
+    options: ["40%", "50%", "60%", "70%"],
+    answer: "60%"
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q15. 次のイベント参加申込表を見て、「当日参加」かつ「一般」に該当する人数を選んでください。",
+    table: {
+      headers: ["申込番号", "区分", "参加形態"],
+      rows: [
+        ["A01", "一般", "当日参加"],
+        ["A02", "学生", "事前申込"],
+        ["A03", "一般", "事前申込"],
+        ["A04", "一般", "当日参加"],
+        ["A05", "学生", "当日参加"]
+      ]
+    },
+    options: ["1人", "2人", "3人", "4人"],
+    answer: "2人"
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q16. 次のドリンク注文リストから、「ホット」の合計杯数を求めてください。",
+    passage: "注文内容：\nアイスコーヒー 2杯 / ホットティー 3杯 / ホットラテ 2杯 / アイスティー 4杯 / ホットコーヒー 1杯",
+    options: ["4杯", "5杯", "6杯", "7杯"],
+    answer: "6杯"
   },
 
-  // ===== 3. 短文の読解と要約選択（3問） =====
+  // ===== 3. 短文の読解と要約選択（7問） =====
   {
     category: "短文の読解と要約選択",
-    title: "Q7. 次の文章の要旨として最も適切なものを1つ選んでください。",
-    passage: "作業中の集中状態を正確に把握することは難しい。主観的に「よく集中できている」と感じていても、実際には疲労によって見落としが増えていることがある。一方で、本人が「あまり集中できていない」と感じながらでも、課題の正答率や反応速度が安定している場合もある。したがって、振り返りの際には自分の感覚だけでなく、客観的なデータもあわせて確認することが有効である。",
-    type: "radio",
+    title: "Q17. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    passage: "買い物の予算や出費を頭の中の感覚だけで把握するのは意外と難しい。まだ余裕があると思っていても、細かい買い物が重なって思ったより使っていることがある。一方で、使いすぎたと感じていても、実際には予定の範囲内に収まっている場合もある。そのため、家計や出費を振り返るときは、自分の感覚だけでなく、レシートや記録もあわせて確認するのがよい。",
     options: [
-      "主観的な感覚は常に不正確なので、客観的なデータだけを見るべきである。",
-      "疲労がたまると主観的な集中度は必ず低下するため、休憩のタイミングは自己申告だけで決められる。",
-      "主観的な感覚と客観的な結果にはズレが生じることがあるため、両方を組み合わせて振り返るのが有効である。",
-      "正答率が高ければ、本人の疲労や集中実感は気にする必要がない。"
+      "自分の感覚は当てにならないため、記録やレシートだけを見るべきである。",
+      "使いすぎたと感じたときは必ず予算オーバーなので、記録を見なくても判断できる。",
+      "自分の感覚と実際の出費にはズレが生じることがあるため、両方を組み合わせて確認するのがよい。",
+      "予算内に収まっていれば、普段の買い物感覚や記録を気にする必要はない。"
     ],
-    answer: "主観的な感覚と客観的な結果にはズレが生じることがあるため、両方を組み合わせて振り返るのが有効である。"
+    answer: "自分の感覚と実際の出費にはズレが生じることがあるため、両方を組み合わせて確認するのがよい。"
   },
   {
     category: "短文の読解と要約選択",
-    title: "Q8. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    title: "Q18. 次の文章の要旨として最も適切なものを1つ選んでください。",
     passage: "日常の作業の合間に何度も長いアンケートへ回答させる仕組みは、たとえ測定精度が高くても、利用者の負担が大きくなり継続されにくい。そのため、反復して状態を記録するシステムでは、質問数を必要最小限に絞り、短時間で回答できる形式を採用することが重要である。負担を抑える工夫が、結果として安定したデータの蓄積につながる。",
-    type: "radio",
     options: [
       "質問数を減らすと測定精度が失われるため、反復測定は避けるべきである。",
       "反復測定を継続しやすくするには、回答負担を抑えた短時間の設計が重要である。",
@@ -235,55 +363,123 @@ const QUESTIONS = [
   },
   {
     category: "短文の読解と要約選択",
-    title: "Q9. 次の文章の内容と一致するものを1つ選んでください。",
-    passage: "認知課題のスコアは、作業の慣れや練習効果によって回数を重ねるごとに少しずつ改善することがある。そのため、1回目と2回目のスコアをそのまま比べて「集中力が高まった」と結論づける際には注意が必要である。また、直前に行った作業の難易度や時間的なプレッシャーも結果に影響を与えるため、それらの条件をできるだけ揃えるか記録しておくことが望ましい。",
-    type: "radio",
+    title: "Q19. 次の文章の内容と一致するものを1つ選んでください。",
+    passage: "スポーツやゲームの記録は、ルールへの慣れや繰り返し練習することで回数を重ねるごとに少しずつ伸びることがある。そのため、1回目と2回目の記録をそのまま比べて「急に上達した」と決めつける際には注意が必要である。また、その日の体調や気温・会場の広さなどの条件も記録に影響するため、そうした条件もあわせて見ておくことが大切である。",
     options: [
-      "練習効果は認知課題のスコアには影響しないため、そのまま比較してよい。",
-      "作業後のスコアが上がった場合、それは必ず集中力が高まったことを意味する。",
-      "スコアの解釈には練習効果や直前作業の負荷などの条件も考慮する必要がある。",
-      "時間的なプレッシャーは、直前の作業内容とは無関係に常に一定である。"
+      "繰り返し練習しても記録には影響しないため、そのまま比較してよい。",
+      "2回目の記録が上がった場合、それは必ず急激に上達したことを意味する。",
+      "記録を見る際には、慣れや練習の効果、そのときの条件なども考慮する必要がある。",
+      "体調や周囲の条件は、記録とは無関係に常に同じ影響を与える。"
     ],
-    answer: "スコアの解釈には練習効果や直前作業の負荷などの条件も考慮する必要がある。"
+    answer: "記録を見る際には、慣れや練習の効果、そのときの条件なども考慮する必要がある。"
+  },
+  {
+    category: "短文の読解と要約選択",
+    title: "Q20. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    passage: "新しい習慣を身につけたいときは、最初から高い目標を立てるよりも、無理なく続けられる小さな行動から始めるほうが長続きしやすい。たとえば毎日30分の運動が難しくても、まずは5分だけ体を動かすことから始めれば、習慣化の土台を作りやすい。",
+    options: [
+      "習慣化するには、最初から高い目標を設定して自分を追い込むべきである。",
+      "小さな行動から無理なく始めることが、習慣を長続きさせることにつながる。",
+      "5分程度の運動では効果がないため、最低でも30分は行う必要がある。",
+      "新しい習慣は、決まった曜日だけに集中して行うほうが定着しやすい。"
+    ],
+    answer: "小さな行動から無理なく始めることが、習慣を長続きさせることにつながる。"
+  },
+  {
+    category: "短文の読解と要約選択",
+    title: "Q21. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    passage: "旅行の計画を立てるとき、移動時間や待ち時間に余裕を持たせておくと、電車やバスの遅れが起きても慌てずに行動できる。予定をぎっしり詰め込みすぎると、少しの遅れで次の予定を諦めざるを得なくなるため、ゆとりを残すことが大切である。",
+    options: [
+      "旅行中は予定をできるだけ多く詰め込むほど満足度が高まる。",
+      "電車やバスは定刻通りに来るため、待ち時間はほとんど考慮しなくてよい。",
+      "遅れが起きたときは、すぐに旅行全体を中止するのがもっとも安全である。",
+      "移動や待ち時間にゆとりを持たせることで、予定変更にも落ち着いて対応しやすくなる。"
+    ],
+    answer: "移動や待ち時間にゆとりを持たせることで、予定変更にも落ち着いて対応しやすくなる。"
+  },
+  {
+    category: "短文の読解と要約選択",
+    title: "Q22. 次の文章の内容と一致するものを1つ選んでください。",
+    passage: "料理のレシピ通りに作っても、使う食材の大きさや火加減によって仕上がりは変わることがある。そのため、分量だけでなく食材の状態や火の通り具合を見ながら調整することがおいしい料理につながる。",
+    options: [
+      "レシピ通りに作れば、食材の大きさや火加減が違っても必ず同じ仕上がりになる。",
+      "分量さえ守れば、火の通り具合や食材の状態を見る必要はない。",
+      "食材の状態や火加減を確認しながら調整することが、よい仕上がりにつながる。",
+      "火加減は常に強くしておけば、調理時間を短くできて失敗しない。"
+    ],
+    answer: "食材の状態や火加減を確認しながら調整することが、よい仕上がりにつながる。"
+  },
+  {
+    category: "短文の読解と要約選択",
+    title: "Q23. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    passage: "複数の用事を同時に抱えると、どれから手をつければよいか迷い、結局どれも進まないことがある。そんなときは、まず今日やるべきことを紙やメモに書き出し、優先順位をつけて一つずつ片付けると整理しやすい。",
+    options: [
+      "用事が多いときは、メモを取らずに頭の中で順番を思い浮かべるのがよい。",
+      "やるべきことを書き出して優先順位をつけ、一つずつ進めることで整理しやすくなる。",
+      "複数の用事はすべて同時に少しずつ進めるのがもっとも効率的である。",
+      "優先順位をつける必要はなく、思いついたものから順に進めるべきである。"
+    ],
+    answer: "やるべきことを書き出して優先順位をつけ、一つずつ進めることで整理しやすくなる。"
   },
 
-  // ===== 4. 基礎数学の文章問題（3問） =====
+  // ===== 4. 基礎数学の文章問題（7問） =====
   {
     category: "基礎数学の文章問題",
-    title: "Q10. 1個120円のりんごと1個80円のみかんを合わせて10個買ったところ、代金は1,040円でした。りんごは何個買いましたか。",
-    type: "radio",
+    title: "Q24. 1個120円のりんごと1個80円のみかんを合わせて10個買ったところ、代金は1,040円でした。りんごは何個買いましたか。",
     options: ["4個", "5個", "6個", "7個"],
     answer: "6個"
   },
   {
     category: "基礎数学の文章問題",
-    title: "Q11. 袋の中に赤玉が3個、白玉が2個入っています。この袋から同時に2個の玉を取り出すとき、2個とも赤玉である確率を求めてください。",
-    type: "radio",
+    title: "Q25. 袋の中に赤玉が3個、白玉が2個入っています。この袋から同時に2個の玉を取り出すとき、2個とも赤玉である確率を求めてください。",
     options: ["1/10", "3/10", "2/5", "3/5"],
     answer: "3/10"
   },
   {
     category: "基礎数学の文章問題",
-    title: "Q12. ある作業をAさん1人で行うと6時間、Bさん1人で行うと12時間かかります。AさんとBさんの2人で協力してこの作業を行うと、何時間で終わりますか。",
-    type: "radio",
+    title: "Q26. ある作業をAさん1人で行うと6時間、Bさん1人で行うと12時間かかります。AさんとBさんの2人で協力してこの作業を行うと、何時間で終わりますか。",
     options: ["3時間", "4時間", "4.5時間", "9時間"],
     answer: "4時間"
+  },
+  {
+    category: "基礎数学の文章問題",
+    title: "Q27. 1冊350円のノートを4冊買い、1,500円を出したときのおつりはいくらですか。",
+    options: ["50円", "100円", "150円", "200円"],
+    answer: "100円"
+  },
+  {
+    category: "基礎数学の文章問題",
+    title: "Q28. 縦6cm、横8cmの長方形の面積は何平方センチメートルですか。",
+    options: ["14cm²", "28cm²", "36cm²", "48cm²"],
+    answer: "48cm²"
+  },
+  {
+    category: "基礎数学の文章問題",
+    title: "Q29. 120kmの道のりを時速40kmで進むと、かかる時間は何時間ですか。",
+    options: ["2時間", "3時間", "4時間", "5時間"],
+    answer: "3時間"
+  },
+  {
+    category: "基礎数学の文章問題",
+    title: "Q30. 3つの数 12、18、24 の平均はいくつですか。",
+    options: ["16", "18", "20", "21"],
+    answer: "18"
   }
 ];
 
 let current = 0;
-let userName = "";
+let participantId = "";
 let answers = new Array(QUESTIONS.length).fill("");
 
 function startWork() {
-  const inputVal = document.getElementById("userName").value.trim();
+  const inputVal = document.getElementById("participantId").value.trim();
   if (!inputVal) {
-    alert("お名前を入力してから課題を開始してください。");
-    document.getElementById("userName").focus();
+    alert("参加者番号を入力してから課題を開始してください。");
+    document.getElementById("participantId").focus();
     return;
   }
-  userName = inputVal;
-  document.getElementById("participantDisplay").textContent = `回答者：${userName}`;
+  participantId = inputVal;
+  document.getElementById("participantDisplay").textContent = `参加者番号：${participantId}`;
   document.getElementById("intro").classList.add("hidden");
   document.getElementById("task").classList.remove("hidden");
   renderQuestion();
@@ -333,33 +529,24 @@ function renderQuestion() {
 
   const inputEl = document.getElementById("qInput");
   inputEl.innerHTML = "";
-  if (q.type === "radio") {
-    const wrap = document.createElement("div");
-    wrap.className = "choices";
-    q.options.forEach(opt => {
-      const label = document.createElement("label");
-      label.className = "choice-label";
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "qopt";
-      radio.value = opt;
-      radio.checked = answers[current] === opt;
-      radio.onchange = () => { answers[current] = opt; };
-      const span = document.createElement("span");
-      span.textContent = opt;
-      label.appendChild(radio);
-      label.appendChild(span);
-      wrap.appendChild(label);
-    });
-    inputEl.appendChild(wrap);
-  } else {
-    const ta = document.createElement("textarea");
-    ta.rows = 3;
-    ta.placeholder = q.placeholder || "";
-    ta.value = answers[current];
-    ta.oninput = () => { answers[current] = ta.value; };
-    inputEl.appendChild(ta);
-  }
+  const wrap = document.createElement("div");
+  wrap.className = "choices";
+  q.options.forEach(opt => {
+    const label = document.createElement("label");
+    label.className = "choice-label";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "qopt";
+    radio.value = opt;
+    radio.checked = answers[current] === opt;
+    radio.onchange = () => { answers[current] = opt; };
+    const span = document.createElement("span");
+    span.textContent = opt;
+    label.appendChild(radio);
+    label.appendChild(span);
+    wrap.appendChild(label);
+  });
+  inputEl.appendChild(wrap);
 
   document.getElementById("prevBtn").disabled = current === 0;
   document.getElementById("prevBtn").style.opacity = current === 0 ? 0.5 : 1;
@@ -374,8 +561,8 @@ function prevQuestion() {
 }
 
 function nextQuestion() {
-  if (!answers[current] || !answers[current].trim()) {
-    alert("回答を選択または入力してから次へ進んでください。");
+  if (!answers[current]) {
+    alert("回答を選択してから次へ進んでください。");
     return;
   }
   if (current < QUESTIONS.length - 1) {
@@ -386,35 +573,56 @@ function nextQuestion() {
   }
 }
 
-function isQuestionCorrect(q, userAnswer) {
-  if (typeof q.checkAnswer === "function") {
-    return q.checkAnswer(userAnswer || "");
-  }
-  return userAnswer === q.answer;
-}
-
 function finishWork() {
   const correctQuestions = [];
+  const wrongQuestions = [];
+
   QUESTIONS.forEach((q, idx) => {
-    if (isQuestionCorrect(q, answers[idx])) {
+    if (answers[idx] === q.answer) {
       correctQuestions.push(q.title);
+    } else {
+      wrongQuestions.push({
+        title: q.title,
+        userAnswer: answers[idx],
+        correctAnswer: q.answer
+      });
     }
   });
 
-  document.getElementById("doneParticipant").textContent = `${userName} さん、お疲れさまでした。`;
+  document.getElementById("doneParticipant").textContent = `参加者番号：${participantId} さん、お疲れさまでした。`;
   document.getElementById("correctCount").textContent = `${correctQuestions.length} / ${QUESTIONS.length} 問`;
 
-  const listEl = document.getElementById("correctList");
-  listEl.innerHTML = "";
+  const correctListEl = document.getElementById("correctList");
+  correctListEl.innerHTML = "";
   if (correctQuestions.length === 0) {
     const li = document.createElement("li");
     li.textContent = "正解した問題はありませんでした。";
-    listEl.appendChild(li);
+    correctListEl.appendChild(li);
   } else {
     correctQuestions.forEach(title => {
       const li = document.createElement("li");
       li.textContent = title;
-      listEl.appendChild(li);
+      correctListEl.appendChild(li);
+    });
+  }
+
+  const wrongListEl = document.getElementById("wrongList");
+  wrongListEl.innerHTML = "";
+  if (wrongQuestions.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "間違えた問題はありませんでした！";
+    wrongListEl.appendChild(li);
+  } else {
+    wrongQuestions.forEach(item => {
+      const li = document.createElement("li");
+      const titleDiv = document.createElement("div");
+      titleDiv.textContent = item.title;
+      const detailDiv = document.createElement("div");
+      detailDiv.className = "wrong-detail";
+      detailDiv.innerHTML = `あなたの回答：${escapeHtml(item.userAnswer)}<br><strong>正解：${escapeHtml(item.correctAnswer)}</strong>`;
+      li.appendChild(titleDiv);
+      li.appendChild(detailDiv);
+      wrongListEl.appendChild(li);
     });
   }
 
@@ -422,11 +630,60 @@ function finishWork() {
   document.getElementById("done").classList.remove("hidden");
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeCsv(val) {
+  const s = String(val ?? "").replace(/"/g, '""');
+  return `"${s}"`;
+}
+
+function exportCSV() {
+  const rows = [
+    ["参加者番号", "問題番号", "カテゴリ", "問題文", "あなたの回答", "正解", "正誤"]
+  ];
+
+  QUESTIONS.forEach((q, idx) => {
+    const isCorrect = answers[idx] === q.answer ? "正解" : "不正解";
+    rows.push([
+      participantId,
+      `Q${idx + 1}`,
+      q.category,
+      q.title,
+      answers[idx],
+      q.answer,
+      isCorrect
+    ]);
+  });
+
+  const csvContent = "\uFEFF" + rows.map(r => r.map(escapeCsv).join(",")).join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+
+  const now = new Date();
+  const ts = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+  const safeId = participantId.replace(/[^\w\-ぁ-んァ-ヶ一-龠]/g, "_");
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `result_${safeId}_${ts}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function resetAll() {
   current = 0;
-  userName = "";
+  participantId = "";
   answers = new Array(QUESTIONS.length).fill("");
-  document.getElementById("userName").value = "";
+  document.getElementById("participantId").value = "";
   document.getElementById("done").classList.add("hidden");
   document.getElementById("intro").classList.remove("hidden");
 }
