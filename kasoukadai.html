@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>評価実験用・仮想作業課題（固定版）</title>
+<style>
+  body { font-family: system-ui, "Meiryo", sans-serif; background: #f4f6fa; color: #18243a; margin: 0; line-height: 1.65; }
+  header { background: #172b4d; color: #fff; padding: 18px 20px; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header p { margin: 4px 0 0; color: #dce5f4; font-size: 0.9rem; }
+  main { max-width: 820px; margin: 20px auto; padding: 0 14px 40px; }
+  .card { background: #fff; border: 1px solid #dbe2ed; border-radius: 12px; padding: 20px; margin: 14px 0; }
+  .hidden { display: none !important; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .badge { background: #e0e8f9; color: #1d3a70; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+  .timer { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #172b4d; }
+  .progress-track { width: 100%; height: 8px; background: #e8edf5; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .progress-fill { height: 100%; background: #3159a6; width: 0%; transition: width 0.25s; }
+  .prompt-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin: 14px 0; white-space: pre-wrap; }
+  .data-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+  .data-table th, .data-table td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+  .data-table th { background: #eef2f7; }
+  .choices { display: grid; gap: 8px; margin-top: 12px; }
+  .choice-label { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #dbe2ed; border-radius: 8px; padding: 10px 12px; cursor: pointer; background: #fff; }
+  .choice-label:hover { background: #f4f7fc; }
+  .choice-label input { margin-top: 4px; width: auto; }
+  textarea, input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #b8c4d5; border-radius: 8px; }
+  button { background: #3159a6; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #23427d; }
+  button.secondary { background: #e8edf5; color: #23324a; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .muted { color: #637083; font-size: 0.9rem; }
+  .notice { background: #edf2ff; border-left: 4px solid #3159a6; padding: 12px 14px; border-radius: 6px; margin: 12px 0; font-size: 0.95rem; }
+  .done-box { text-align: center; padding: 16px 0; }
+  .done-box h2 { margin-top: 0; color: #166534; }
+</style>
+</head>
+<body>
+<header>
+  <h1>評価実験用・仮想作業課題</h1>
+  <p>文章校正・データ整理・読解要約・基礎数学の固定12問</p>
+</header>
+
+<main>
+  <!-- 開始画面 -->
+  <section id="intro" class="card">
+    <h2>作業の説明</h2>
+    <p>この課題では、全12問のワークに順番に取り組んでいただきます。正答率や回答速度は評価・記録しませんので、落ち着いて自分のペースで進めてください。</p>
+    <div class="notice">
+      <strong>含まれる作業（全12問・完全固定）</strong><br>
+      ・文章の誤字脱字探し（3問）<br>
+      ・簡単なデータ整理（3問）<br>
+      ・短文の読解と要約選択（3問）<br>
+      ・基礎的な数学の文章問題（3問）
+    </div>
+    <p class="muted">※ すべての問題に回答して最後まで進むと完了画面が表示されます。目安時間は約10〜15分です。</p>
+    <button onclick="startWork()">課題を開始する</button>
+  </section>
+
+  <!-- 課題画面 -->
+  <section id="task" class="card hidden">
+    <div class="top-bar">
+      <div>
+        <span id="catBadge" class="badge"></span>
+        <span id="qCounter" class="muted" style="margin-left:8px;"></span>
+      </div>
+      <div id="elapsed" class="timer">00:00</div>
+    </div>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+    <h2 id="qTitle" style="margin-top:16px;font-size:1.15rem;"></h2>
+    <div id="qContent"></div>
+    <div id="qInput"></div>
+
+    <div class="nav">
+      <button id="prevBtn" class="secondary" onclick="prevQuestion()">前の問題へ</button>
+      <button id="nextBtn" onclick="nextQuestion()">次の問題へ</button>
+    </div>
+  </section>
+
+  <!-- 完了画面 -->
+  <section id="done" class="card hidden">
+    <div class="done-box">
+      <h2>仮想作業課題が完了しました</h2>
+      <p>お疲れさまでした。所要時間：<strong id="totalTime"></strong></p>
+      <p>元の「集中状態管理支援システム」の画面に戻り、<strong>「作業を終了する」</strong>ボタンを押して次の測定へ進んでください。</p>
+      <button class="secondary" style="margin-top:12px;" onclick="resetAll()">最初に戻る</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const QUESTIONS = [
+  // ===== 1. 文章の誤字脱字探し（3問） =====
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q1. 次の案内文に含まれる誤字・脱字が最も多い（または誤字が含まれている）箇所を選んでください。",
+    passage: "【ゼミ合宿のご案内】\n来月のゼミ合宿は、予定どおり10月12日から一泊二日で開催します。集合場所は大学正門前、時間は午前9時です。当日は筆記用具と飲み物を持参し、体調がすぐれない場合は事前に連絡してくだい。",
+    type: "radio",
+    options: [
+      "来月のゼミ合宿は、予定どおり10月12日から一泊二日で開催します。",
+      "集合場所は大学正門前、時間は午前9時です。",
+      "当日は筆記用具と飲み物を持参し、",
+      "体調がすぐれない場合は事前に連絡してくだい。"
+    ]
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q2. 次の報告文を読み、誤字・変換ミスが含まれている箇所を1つ選んでください。",
+    passage: "【実験設備の点検報告】\n昨日実施した測定機器の点検では、主要なセンサーに異常は見られませんでした。ただし、ケーブルの被覆に軽微な劣化が確認されたため、来週中交換部品を発注するよていです。",
+    type: "radio",
+    options: [
+      "昨日実施した測定機器の点検では、主要なセンサーに異常は見られませんでした。",
+      "ただし、ケーブルの被覆に軽微な劣化が確認されたため、",
+      "来週中交換部品を発注するよていです。",
+      "誤字・脱字は含まれていない。"
+    ]
+  },
+  {
+    category: "文章の誤字脱字探し",
+    title: "Q3. 次のメール文に含まれる誤字・脱字をすべて見つけ、下の欄に「誤り → 修正案」の形でメモしてください。",
+    passage: "高橋様\n\nいつもお世話になっております。先ほどお送りした資料について、3ページ目のグラフの数値に誤りがございました。大変申し訳ございません。\n\n正しい数値に差し替えたファイを添付いたしますので、ご確認のほどよろしくお願いたします。ご不明な点がございましたら、いつでもお知らせください。",
+    type: "textarea",
+    placeholder: "例：〇〇 → △△（見つけた箇所を簡単に入力してください）"
+  },
+
+  // ===== 2. 簡単なデータ整理（3問） =====
+  {
+    category: "簡単なデータ整理",
+    title: "Q4. 次の参加者ログ表を見て、条件に合う参加者（集中度4以上 かつ 正答率80%以上）の人数を選んでください。",
+    table: {
+      headers: ["ID", "主観集中度(1-5)", "正答率(%)", "作業時間(分)"],
+      rows: [
+        ["P01", 4, 85, 12],
+        ["P02", 3, 90, 15],
+        ["P03", 5, 78, 10],
+        ["P04", 4, 80, 14],
+        ["P05", 2, 65, 13],
+        ["P06", 5, 92, 11]
+      ]
+    },
+    type: "radio",
+    options: ["1人", "2人", "3人", "4人"]
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q5. 次の商品売上データから、合計金額が最も高い商品カテゴリを選んでください。",
+    table: {
+      headers: ["商品", "カテゴリ", "単価(円)", "販売数"],
+      rows: [
+        ["ノートA", "文具", 200, 12],
+        ["ペンB", "文具", 150, 10],
+        ["マグカップ", "雑貨", 800, 5],
+        ["タオル", "雑貨", 600, 4],
+        ["クッキー", "食品", 400, 9]
+      ]
+    },
+    type: "radio",
+    options: ["文具", "雑貨", "食品", "すべて同じ"]
+  },
+  {
+    category: "簡単なデータ整理",
+    title: "Q6. 次のアンケート回答を「肯定（とても良い・良い）」「中立」「否定（悪い）」の3分類で数え、それぞれの件数を入力してください。",
+    passage: "回答一覧（全10件）：\n良い / 中立 / とても良い / 悪い / 良い / 中立 / 良い / 悪い / とても良い / 中立",
+    type: "textarea",
+    placeholder: "例：肯定 ○件、中立 ○件、否定 ○件"
+  },
+
+  // ===== 3. 短文の読解と要約選択（3問） =====
+  {
+    category: "短文の読解と要約選択",
+    title: "Q7. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    passage: "作業中の集中状態を正確に把握することは難しい。主観的に「よく集中できている」と感じていても、実際には疲労によって見落としが増えていることがある。一方で、本人が「あまり集中できていない」と感じながらでも、課題の正答率や反応速度が安定している場合もある。したがって、振り返りの際には自分の感覚だけでなく、客観的なデータもあわせて確認することが有効である。",
+    type: "radio",
+    options: [
+      "主観的な感覚は常に不正確なので、客観的なデータだけを見るべきである。",
+      "疲労がたまると主観的な集中度は必ず低下するため、休憩のタイミングは自己申告だけで決められる。",
+      "主観的な感覚と客観的な結果にはズレが生じることがあるため、両方を組み合わせて振り返るのが有効である。",
+      "正答率が高ければ、本人の疲労や集中実感は気にする必要がない。"
+    ]
+  },
+  {
+    category: "短文の読解と要約選択",
+    title: "Q8. 次の文章の要旨として最も適切なものを1つ選んでください。",
+    passage: "日常の作業の合間に何度も長いアンケートへ回答させる仕組みは、たとえ測定精度が高くても、利用者の負担が大きくなり継続されにくい。そのため、反復して状態を記録するシステムでは、質問数を必要最小限に絞り、短時間で回答できる形式を採用することが重要である。負担を抑える工夫が、結果として安定したデータの蓄積につながる。",
+    type: "radio",
+    options: [
+      "質問数を減らすと測定精度が失われるため、反復測定は避けるべきである。",
+      "反復測定を継続しやすくするには、回答負担を抑えた短時間の設計が重要である。",
+      "長いアンケートは一度だけ実施すれば、日常の気分変化をすべて把握できる。",
+      "システムの継続率を高めるには、利用者の自由記述をできるだけ増やす必要がある。"
+    ]
+  },
+  {
+    category: "短文の読解と要約選択",
+    title: "Q9. 次の文章の内容と一致するものを1つ選んでください。",
+    passage: "認知課題のスコアは、作業の慣れや練習効果によって回数を重ねるごとに少しずつ改善することがある。そのため、1回目と2回目のスコアをそのまま比べて「集中力が高まった」と結論づける際には注意が必要である。また、直前に行った作業の難易度や時間的なプレッシャーも結果に影響を与えるため、それらの条件をできるだけ揃えるか記録しておくことが望ましい。",
+    type: "radio",
+    options: [
+      "練習効果は認知課題のスコアには影響しないため、そのまま比較してよい。",
+      "作業後のスコアが上がった場合、それは必ず集中力が高まったことを意味する。",
+      "スコアの解釈には練習効果や直前作業の負荷などの条件も考慮する必要がある。",
+      "時間的なプレッシャーは、直前の作業内容とは無関係に常に一定である。"
+    ]
+  },
+
+  // ===== 4. 基礎数学の文章問題（3問） =====
+  {
+    category: "基礎数学の文章問題",
+    title: "Q10. 1個120円のりんごと1個80円のみかんを合わせて10個買ったところ、代金は1,040円でした。りんごは何個買いましたか。",
+    type: "radio",
+    options: ["4個", "5個", "6個", "7個"]
+  },
+  {
+    category: "基礎数学の文章問題",
+    title: "Q11. 袋の中に赤玉が3個、白玉が2個入っています。この袋から同時に2個の玉を取り出すとき、2個とも赤玉である確率を求めてください。",
+    type: "radio",
+    options: ["1/10", "3/10", "2/5", "3/5"]
+  },
+  {
+    category: "基礎数学の文章問題",
+    title: "Q12. ある作業をAさん1人で行うと6時間、Bさん1人で行うと12時間かかります。AさんとBさんの2人で協力してこの作業を行うと、何時間で終わりますか。",
+    type: "radio",
+    options: ["3時間", "4時間", "4.5時間", "9時間"]
+  }
+];
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill("");
+let startTime = 0;
+let timerId = null;
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function startWork() {
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("task").classList.remove("hidden");
+  startTime = Date.now();
+  timerId = setInterval(() => {
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById("elapsed").textContent = formatTime(sec);
+  }, 250);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById("catBadge").textContent = q.category;
+  document.getElementById("qCounter").textContent = `${current + 1} / ${QUESTIONS.length}`;
+  document.getElementById("progressFill").style.width = `${((current + 1) / QUESTIONS.length) * 100}%`;
+  document.getElementById("qTitle").textContent = q.title;
+
+  const contentEl = document.getElementById("qContent");
+  contentEl.innerHTML = "";
+  if (q.passage) {
+    const box = document.createElement("div");
+    box.className = "prompt-box";
+    box.textContent = q.passage;
+    contentEl.appendChild(box);
+  }
+  if (q.table) {
+    const tbl = document.createElement("table");
+    tbl.className = "data-table";
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    q.table.headers.forEach(h => {
+      const th = document.createElement("th");
+      th.textContent = h;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    q.table.rows.forEach(r => {
+      const tr = document.createElement("tr");
+      r.forEach(cell => {
+        const td = document.createElement("td");
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    contentEl.appendChild(tbl);
+  }
+
+  const inputEl = document.getElementById("qInput");
+  inputEl.innerHTML = "";
+  if (q.type === "radio") {
+    const wrap = document.createElement("div");
+    wrap.className = "choices";
+    q.options.forEach(opt => {
+      const label = document.createElement("label");
+      label.className = "choice-label";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "qopt";
+      radio.value = opt;
+      radio.checked = answers[current] === opt;
+      radio.onchange = () => { answers[current] = opt; };
+      const span = document.createElement("span");
+      span.textContent = opt;
+      label.appendChild(radio);
+      label.appendChild(span);
+      wrap.appendChild(label);
+    });
+    inputEl.appendChild(wrap);
+  } else {
+    const ta = document.createElement("textarea");
+    ta.rows = 3;
+    ta.placeholder = q.placeholder || "";
+    ta.value = answers[current];
+    ta.oninput = () => { answers[current] = ta.value; };
+    inputEl.appendChild(ta);
+  }
+
+  document.getElementById("prevBtn").disabled = current === 0;
+  document.getElementById("prevBtn").style.opacity = current === 0 ? 0.5 : 1;
+  document.getElementById("nextBtn").textContent = current === QUESTIONS.length - 1 ? "完了する" : "次の問題へ";
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (!answers[current] || !answers[current].trim()) {
+    alert("回答を選択または入力してから次へ進んでください。");
+    return;
+  }
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    finishWork();
+  }
+}
+
+function finishWork() {
+  clearInterval(timerId);
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  document.getElementById("totalTime").textContent = formatTime(sec);
+  document.getElementById("task").classList.add("hidden");
+  document.getElementById("done").classList.remove("hidden");
+}
+
+function resetAll() {
+  clearInterval(timerId);
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill("");
+  document.getElementById("done").classList.add("hidden");
+  document.getElementById("intro").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
