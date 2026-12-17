@@ -14,7 +14,6 @@
   .hidden { display: none !important; }
   .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .badge { background: #e0e8f9; color: #1d3a70; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
-  .timer { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #172b4d; }
   .progress-track { width: 100%; height: 8px; background: #e8edf5; border-radius: 999px; overflow: hidden; margin-top: 10px; }
   .progress-fill { height: 100%; background: #3159a6; width: 0%; transition: width 0.25s; }
   .prompt-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin: 14px 0; white-space: pre-wrap; }
@@ -25,6 +24,8 @@
   .choice-label { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #dbe2ed; border-radius: 8px; padding: 10px 12px; cursor: pointer; background: #fff; }
   .choice-label:hover { background: #f4f7fc; }
   .choice-label input { margin-top: 4px; width: auto; }
+  .field-group { margin: 14px 0; }
+  .field-group label { display: block; font-weight: 600; margin-bottom: 6px; }
   textarea, input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #b8c4d5; border-radius: 8px; }
   button { background: #3159a6; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
   button:hover { background: #23427d; }
@@ -32,8 +33,13 @@
   .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
   .muted { color: #637083; font-size: 0.9rem; }
   .notice { background: #edf2ff; border-left: 4px solid #3159a6; padding: 12px 14px; border-radius: 6px; margin: 12px 0; font-size: 0.95rem; }
-  .done-box { text-align: center; padding: 16px 0; }
-  .done-box h2 { margin-top: 0; color: #166534; }
+  .done-box { padding: 12px 0; }
+  .done-header { text-align: center; margin-bottom: 18px; }
+  .done-header h2 { margin-top: 0; color: #166534; }
+  .score-summary { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+  .correct-list { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; margin: 12px 0 18px; text-align: left; }
+  .correct-list ul { margin: 8px 0 0; padding-left: 20px; }
+  .correct-list li { margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -46,7 +52,7 @@
   <!-- 開始画面 -->
   <section id="intro" class="card">
     <h2>作業の説明</h2>
-    <p>この課題では、全12問のワークに順番に取り組んでいただきます。正答率や回答速度は評価・記録しませんので、落ち着いて自分のペースで進めてください。</p>
+    <p>この課題では、全12問のワークに順番に取り組んでいただきます。落ち着いて自分のペースで進めてください。</p>
     <div class="notice">
       <strong>含まれる作業（全12問・完全固定）</strong><br>
       ・文章の誤字脱字探し（3問）<br>
@@ -54,7 +60,11 @@
       ・短文の読解と要約選択（3問）<br>
       ・基礎的な数学の文章問題（3問）
     </div>
-    <p class="muted">※ すべての問題に回答して最後まで進むと完了画面が表示されます。目安時間は約10〜15分です。</p>
+    <div class="field-group">
+      <label for="userName">お名前</label>
+      <input type="text" id="userName" placeholder="例：山田 太郎">
+    </div>
+    <p class="muted">※ すべての問題に回答して最後まで進むと結果画面が表示されます。</p>
     <button onclick="startWork()">課題を開始する</button>
   </section>
 
@@ -65,7 +75,7 @@
         <span id="catBadge" class="badge"></span>
         <span id="qCounter" class="muted" style="margin-left:8px;"></span>
       </div>
-      <div id="elapsed" class="timer">00:00</div>
+      <div id="participantDisplay" class="muted"></div>
     </div>
     <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
 
@@ -82,10 +92,24 @@
   <!-- 完了画面 -->
   <section id="done" class="card hidden">
     <div class="done-box">
-      <h2>仮想作業課題が完了しました</h2>
-      <p>お疲れさまでした。所要時間：<strong id="totalTime"></strong></p>
+      <div class="done-header">
+        <h2>仮想作業課題が完了しました</h2>
+        <p id="doneParticipant" class="muted"></p>
+      </div>
+
+      <div class="score-summary">
+        <strong>正答数：</strong><span id="correctCount"></span>
+      </div>
+
+      <div class="correct-list">
+        <strong>正解した問題一覧</strong>
+        <ul id="correctList"></ul>
+      </div>
+
       <p>元の「集中状態管理支援システム」の画面に戻り、<strong>「作業を終了する」</strong>ボタンを押して次の測定へ進んでください。</p>
-      <button class="secondary" style="margin-top:12px;" onclick="resetAll()">最初に戻る</button>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="secondary" onclick="resetAll()">最初に戻る</button>
+      </div>
     </div>
   </section>
 </main>
@@ -103,7 +127,8 @@ const QUESTIONS = [
       "集合場所は大学正門前、時間は午前9時です。",
       "当日は筆記用具と飲み物を持参し、",
       "体調がすぐれない場合は事前に連絡してくだい。"
-    ]
+    ],
+    answer: "体調がすぐれない場合は事前に連絡してくだい。"
   },
   {
     category: "文章の誤字脱字探し",
@@ -115,14 +140,21 @@ const QUESTIONS = [
       "ただし、ケーブルの被覆に軽微な劣化が確認されたため、",
       "来週中交換部品を発注するよていです。",
       "誤字・脱字は含まれていない。"
-    ]
+    ],
+    answer: "来週中交換部品を発注するよていです。"
   },
   {
     category: "文章の誤字脱字探し",
     title: "Q3. 次のメール文に含まれる誤字・脱字をすべて見つけ、下の欄に「誤り → 修正案」の形でメモしてください。",
     passage: "高橋様\n\nいつもお世話になっております。先ほどお送りした資料について、3ページ目のグラフの数値に誤りがございました。大変申し訳ございません。\n\n正しい数値に差し替えたファイを添付いたしますので、ご確認のほどよろしくお願いたします。ご不明な点がございましたら、いつでもお知らせください。",
     type: "textarea",
-    placeholder: "例：〇〇 → △△（見つけた箇所を簡単に入力してください）"
+    placeholder: "例：〇〇 → △△（見つけた箇所を簡単に入力してください）",
+    checkAnswer: (val) => {
+      const normalized = val.replace(/\s+/g, "");
+      const hasFileFix = normalized.includes("ファイル") || (normalized.includes("ファイ") && normalized.includes("ル"));
+      const hasYoroshikuFix = normalized.includes("よろしくお願いいたします") || (normalized.includes("よろしくお願いたします") && normalized.includes("い"));
+      return hasFileFix && hasYoroshikuFix;
+    }
   },
 
   // ===== 2. 簡単なデータ整理（3問） =====
@@ -141,7 +173,8 @@ const QUESTIONS = [
       ]
     },
     type: "radio",
-    options: ["1人", "2人", "3人", "4人"]
+    options: ["1人", "2人", "3人", "4人"],
+    answer: "3人"
   },
   {
     category: "簡単なデータ整理",
@@ -157,14 +190,20 @@ const QUESTIONS = [
       ]
     },
     type: "radio",
-    options: ["文具", "雑貨", "食品", "すべて同じ"]
+    options: ["文具", "雑貨", "食品", "すべて同じ"],
+    answer: "雑貨"
   },
   {
     category: "簡単なデータ整理",
     title: "Q6. 次のアンケート回答を「肯定（とても良い・良い）」「中立」「否定（悪い）」の3分類で数え、それぞれの件数を入力してください。",
     passage: "回答一覧（全10件）：\n良い / 中立 / とても良い / 悪い / 良い / 中立 / 良い / 悪い / とても良い / 中立",
     type: "textarea",
-    placeholder: "例：肯定 ○件、中立 ○件、否定 ○件"
+    placeholder: "例：肯定 ○件、中立 ○件、否定 ○件",
+    checkAnswer: (val) => {
+      const half = val.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      const nums = half.match(/\d+/g) || [];
+      return nums.includes("5") && nums.includes("3") && nums.includes("2");
+    }
   },
 
   // ===== 3. 短文の読解と要約選択（3問） =====
@@ -178,7 +217,8 @@ const QUESTIONS = [
       "疲労がたまると主観的な集中度は必ず低下するため、休憩のタイミングは自己申告だけで決められる。",
       "主観的な感覚と客観的な結果にはズレが生じることがあるため、両方を組み合わせて振り返るのが有効である。",
       "正答率が高ければ、本人の疲労や集中実感は気にする必要がない。"
-    ]
+    ],
+    answer: "主観的な感覚と客観的な結果にはズレが生じることがあるため、両方を組み合わせて振り返るのが有効である。"
   },
   {
     category: "短文の読解と要約選択",
@@ -190,7 +230,8 @@ const QUESTIONS = [
       "反復測定を継続しやすくするには、回答負担を抑えた短時間の設計が重要である。",
       "長いアンケートは一度だけ実施すれば、日常の気分変化をすべて把握できる。",
       "システムの継続率を高めるには、利用者の自由記述をできるだけ増やす必要がある。"
-    ]
+    ],
+    answer: "反復測定を継続しやすくするには、回答負担を抑えた短時間の設計が重要である。"
   },
   {
     category: "短文の読解と要約選択",
@@ -202,7 +243,8 @@ const QUESTIONS = [
       "作業後のスコアが上がった場合、それは必ず集中力が高まったことを意味する。",
       "スコアの解釈には練習効果や直前作業の負荷などの条件も考慮する必要がある。",
       "時間的なプレッシャーは、直前の作業内容とは無関係に常に一定である。"
-    ]
+    ],
+    answer: "スコアの解釈には練習効果や直前作業の負荷などの条件も考慮する必要がある。"
   },
 
   // ===== 4. 基礎数学の文章問題（3問） =====
@@ -210,41 +252,40 @@ const QUESTIONS = [
     category: "基礎数学の文章問題",
     title: "Q10. 1個120円のりんごと1個80円のみかんを合わせて10個買ったところ、代金は1,040円でした。りんごは何個買いましたか。",
     type: "radio",
-    options: ["4個", "5個", "6個", "7個"]
+    options: ["4個", "5個", "6個", "7個"],
+    answer: "6個"
   },
   {
     category: "基礎数学の文章問題",
     title: "Q11. 袋の中に赤玉が3個、白玉が2個入っています。この袋から同時に2個の玉を取り出すとき、2個とも赤玉である確率を求めてください。",
     type: "radio",
-    options: ["1/10", "3/10", "2/5", "3/5"]
+    options: ["1/10", "3/10", "2/5", "3/5"],
+    answer: "3/10"
   },
   {
     category: "基礎数学の文章問題",
     title: "Q12. ある作業をAさん1人で行うと6時間、Bさん1人で行うと12時間かかります。AさんとBさんの2人で協力してこの作業を行うと、何時間で終わりますか。",
     type: "radio",
-    options: ["3時間", "4時間", "4.5時間", "9時間"]
+    options: ["3時間", "4時間", "4.5時間", "9時間"],
+    answer: "4時間"
   }
 ];
 
 let current = 0;
+let userName = "";
 let answers = new Array(QUESTIONS.length).fill("");
-let startTime = 0;
-let timerId = null;
-
-function formatTime(sec) {
-  const m = String(Math.floor(sec / 60)).padStart(2, "0");
-  const s = String(sec % 60).padStart(2, "0");
-  return `${m}:${s}`;
-}
 
 function startWork() {
+  const inputVal = document.getElementById("userName").value.trim();
+  if (!inputVal) {
+    alert("お名前を入力してから課題を開始してください。");
+    document.getElementById("userName").focus();
+    return;
+  }
+  userName = inputVal;
+  document.getElementById("participantDisplay").textContent = `回答者：${userName}`;
   document.getElementById("intro").classList.add("hidden");
   document.getElementById("task").classList.remove("hidden");
-  startTime = Date.now();
-  timerId = setInterval(() => {
-    const sec = Math.floor((Date.now() - startTime) / 1000);
-    document.getElementById("elapsed").textContent = formatTime(sec);
-  }, 250);
   renderQuestion();
 }
 
@@ -345,18 +386,47 @@ function nextQuestion() {
   }
 }
 
+function isQuestionCorrect(q, userAnswer) {
+  if (typeof q.checkAnswer === "function") {
+    return q.checkAnswer(userAnswer || "");
+  }
+  return userAnswer === q.answer;
+}
+
 function finishWork() {
-  clearInterval(timerId);
-  const sec = Math.floor((Date.now() - startTime) / 1000);
-  document.getElementById("totalTime").textContent = formatTime(sec);
+  const correctQuestions = [];
+  QUESTIONS.forEach((q, idx) => {
+    if (isQuestionCorrect(q, answers[idx])) {
+      correctQuestions.push(q.title);
+    }
+  });
+
+  document.getElementById("doneParticipant").textContent = `${userName} さん、お疲れさまでした。`;
+  document.getElementById("correctCount").textContent = `${correctQuestions.length} / ${QUESTIONS.length} 問`;
+
+  const listEl = document.getElementById("correctList");
+  listEl.innerHTML = "";
+  if (correctQuestions.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "正解した問題はありませんでした。";
+    listEl.appendChild(li);
+  } else {
+    correctQuestions.forEach(title => {
+      const li = document.createElement("li");
+      li.textContent = title;
+      listEl.appendChild(li);
+    });
+  }
+
   document.getElementById("task").classList.add("hidden");
   document.getElementById("done").classList.remove("hidden");
 }
 
 function resetAll() {
-  clearInterval(timerId);
   current = 0;
+  userName = "";
   answers = new Array(QUESTIONS.length).fill("");
+  document.getElementById("userName").value = "";
   document.getElementById("done").classList.add("hidden");
   document.getElementById("intro").classList.remove("hidden");
 }
